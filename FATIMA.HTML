@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fatima - Conducteur de Travaux Publics</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --bg-color: #ffffff;
+            --bg-light: #f8f9fa;
+            --text-color: #333333;
+            --text-light: #666666;
+            --card-bg: #ffffff;
+            --nav-bg: rgba(255, 255, 255, 0.98);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --cursor-color: rgba(106, 17, 203, 0.5);
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader-cube {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            animation: rotateCube 1.5s infinite ease-in-out;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(106, 17, 203, 0.8);
+        }
+
+        @keyframes rotateCube {
+            0% {
+                transform: perspective(120px) rotateX(0deg) rotateY(0deg);
+            }
+
+            50% {
+                transform: perspective(120px) rotateX(-180.1deg) rotateY(0deg);
+                background: var(--secondary-color);
+            }
+
+            100% {
+                transform: perspective(120px) rotateX(-180deg) rotateY(-179.9deg);
+                background: var(--primary-color);
+            }
+        }
+
+        .loader-text {
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #fff, 0 0 10px var(--primary-color);
+                opacity: 0.8;
+            }
+
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 30px var(--secondary-color);
+                opacity: 1;
+            }
+        }
+
+        .preloader-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- BASIC RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+            list-style: none;
+            cursor: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* --- LOGO --- */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .logo-img {
+            height: 50px;
+            width: auto;
+            transition: var(--transition);
+        }
+
+        /* --- DARK MODE --- */
+        body.dark-mode {
+            --bg-color: #050505;
+            --bg-light: #0f0f0f;
+            --text-color: #f4f4f4;
+            --text-light: #cccccc;
+            --card-bg: #1a1a1a;
+            --nav-bg: rgba(5, 5, 5, 0.98);
+            --shadow: 0 10px 30px rgba(138, 43, 226, 0.15);
+            --primary-color: #b100e8;
+            --secondary-color: #4a00e0;
+            --cursor-color: rgba(177, 0, 232, 0.6);
+        }
+
+        /* --- CUSTOM CURSOR (DESKTOP ONLY) --- */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-color);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--cursor-color);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: var(--cursor-color);
+            border-color: transparent;
+            opacity: 0.5;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: var(--nav-bg);
+            height: 80px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            transition: var(--transition);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        #theme-toggle {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            background: none;
+            border: none;
+            padding: 5px;
+            transition: var(--transition);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        /* --- HERO --- */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(74, 0, 224, 0.85), rgba(142, 45, 226, 0.85)), url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ffffff;
+            padding: 0 20px;
+            margin-top: 0;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h3 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #6a11cb;
+        }
+
+        /* --- SECTIONS --- */
+        section {
+            padding: 80px 10%;
+            background-color: var(--bg-color);
+            transition: background-color 0.5s ease;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            position: relative;
+            color: var(--text-color);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        /* --- ABOUT --- */
+        .about-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .about-img {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .about-img img {
+            width: 80%;
+            border-radius: 10px;
+            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.15));
+            max-height: 450px;
+            object-fit: contain;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+            color: var(--text-color);
+        }
+
+        .about-text p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        .skill-tag {
+            background: var(--bg-light);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            display: inline-block;
+            margin: 5px;
+        }
+
+        /* --- PORTFOLIO --- */
+        .portfolio {
+            background: var(--bg-light);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            min-height: 200px;
+        }
+
+        .portfolio-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .card-img {
+            height: 200px;
+            background: #333;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-body h4 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        .card-body p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .card-link {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* --- CONTACT --- */
+        .contact {
+            background: var(--bg-color);
+            text-align: center;
+        }
+
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-color);
+            min-width: 150px;
+            margin-bottom: 20px;
+        }
+
+        .contact-item i {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: var(--bg-light);
+            font-family: inherit;
+            color: var(--text-color);
+        }
+
+        .btn-submit {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: #fff;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        footer {
+            background: #000;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .social-icons a {
+            color: #fff;
+            margin: 0 10px;
+            font-size: 1.2rem;
+        }
+
+        /* --- RESPONSIVE MOBILE FIX --- */
+        @media (max-width: 768px) {
+
+            /* إخفاء الاسم في اللوجو في الشاشات الصغيرة جداً */
+            .logo-text {
+                display: none;
+            }
+
+            /* إظهار أيقونة القائمة */
+            .hamburger {
+                display: block;
+            }
+
+            /* إصلاح القائمة المنسدلة */
+            .nav-links {
+                position: absolute;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                height: 0;
+                background: var(--nav-bg);
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                overflow: hidden;
+                transition: height 0.3s ease;
+                box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
+                padding: 0;
+                /* إزالة البادينج عند الغلق */
+            }
+
+            .nav-links.active {
+                height: 300px;
+                /* ارتفاع القائمة عند الفتح */
+                padding: 30px 0;
+            }
+
+            /* إصلاح أحجام النصوص */
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-content h3 {
+                font-size: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            /* إخفاء المؤشر المخصص في الموبايل */
+            .cursor-dot,
+            .cursor-outline {
+                display: none !important;
+            }
+
+            * {
+                cursor: auto !important;
+            }
+
+            section {
+                padding: 60px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="loader-cube"></div>
+        <div class="loader-text">FATIMA</div>
+    </div>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#home" class="logo-container">
+            <img src="logo.png" alt="FATIMA" class="logo-img">
+            <span class="logo-text">FATIMA</span>
+        </a>
+
+        <div class="nav-actions">
+            <!-- القائمة -->
+            <ul class="nav-links">
+                <li><a href="#home" onclick="toggleMenu()">Home</a></li>
+                <li><a href="#about" onclick="toggleMenu()">About</a></li>
+                <li><a href="#portfolio" onclick="toggleMenu()">Projects</a></li>
+                <li><a href="#contact" onclick="toggleMenu()">Contact</a></li>
+            </ul>
+
+            <!-- زر الوضع الليلي -->
+            <button id="theme-toggle" class="hover-trigger"><i class="fas fa-moon"></i></button>
+
+            <!-- زر الهامبرغر للموبايل -->
+            <div class="hamburger hover-trigger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <h1>Bonjour, je suis Fatima</h1>
+            <h3>Conducteur de Travaux Publics</h3>
+            <p style="margin-bottom: 25px; opacity: 0.9;">Bâtir l'avenir de Fès, Maroc</p>
+            <a href="#contact" class="btn btn-primary hover-trigger">Me Contacter</a>
+        </div>
+    </header>
+
+    <!-- About -->
+    <section id="about" class="about">
+        <h2 class="section-title">À Propos</h2>
+        <div class="about-container">
+            <div class="about-img">
+                <img src="download-removebg-preview (1).png" alt="Fatima Ingénieur"
+                    onerror="this.src='https://placehold.co/400x500?text=Ajouter+Image'">
+            </div>
+            <div class="about-text">
+                <h3>Superviseur de Chantier Dédiée</h3>
+                <p>Je suis <strong>Conducteur de Travaux Publics</strong> professionnelle basée à <strong>Fès,
+                        Maroc</strong>. Je me spécialise dans l'organisation, le suivi et la supervision des chantiers.
+                </p>
+                <div class="skills">
+                    <span class="skill-tag">Gestion de Chantier</span>
+                    <span class="skill-tag">Génie Civil</span>
+                    <span class="skill-tag">AutoCAD</span>
+                    <span class="skill-tag">Topographie</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio" class="portfolio">
+        <h2 class="section-title">Mes Projets</h2>
+        <div class="portfolio-grid" id="portfolio-container">
+            <p class="loading-text">Chargement des projets...</p>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="contact">
+        <h2 class="section-title">Contactez-moi</h2>
+        <div class="contact-container">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>notredameezmeralda@gmail.com</span>
+                </div>
+
+                <div class="contact-item hover-trigger">
+                    <a href="https://wa.me/212701930302" target="_blank"
+                        style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center;">
+                        <i class="fab fa-whatsapp" style="font-weight: bold;"></i>
+                        <span>+212 701-930302</span>
+                        <span style="font-size: 0.8rem; color: var(--primary-color);">(WhatsApp Only)</span>
+                    </a>
+                </div>
+
+                <div class="contact-item hover-trigger">
+                    <a href="https://maps.google.com/maps?q=34.0373695%2C-4.9983799&z=17&hl=ar" target="_blank"
+                        style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Fès, Maroc (Voir Carte)</span>
+                    </a>
+                </div>
+            </div>
+
+            <form action="https://formsubmit.co/notredameezmeralda@gmail.com" method="POST">
+                <input type="hidden" name="_subject" value="Nouveau message de Portfolio (Fatima)">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="text" name="name" placeholder="Votre Nom" required>
+                <input type="email" name="email" placeholder="Votre Email" required>
+                <textarea name="message" placeholder="Détails du projet ou message" required></textarea>
+                <button type="submit" class="btn btn-submit">Envoyer le Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/ezmeralda-notre-dame-123030363?utm_source=share_via&utm_content=profile&utm_medium=member_android"><i class="fab fa-linkedin"></i></a>
+            <a href="https://wa.me/212701930302" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://www.instagram.com/ezmeraldanotre?igsh=M2tnZmRmaDc3MWIy" target="_blank"><i
+                    class="fab fa-instagram"></i></a>
+        </div>
+        <p>&copy; <span id="year"></span> Fatima. Conducteur de Travaux Publics.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Intro Animation
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => { preloader.classList.add('preloader-hidden'); }, 2500);
+        });
+
+        // Mobile Menu
+        function toggleMenu() { document.querySelector('.nav-links').classList.toggle('active'); }
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Dark Mode
+        const toggleBtn = document.getElementById('theme-toggle');
+        const icon = toggleBtn.querySelector('i');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon'); icon.classList.add('fa-sun');
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon'); icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun'); icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Cursor (Desktop Only)
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        // Check if device has touch (Mobile/Tablet)
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        if (!isTouchDevice) {
+            window.addEventListener('mousemove', function (e) {
+                cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`;
+                cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+            });
+            document.querySelectorAll('a, button, input, textarea, .hover-trigger, .portfolio-card').forEach(link => {
+                link.addEventListener('mouseenter', () => body.classList.add('hovering'));
+                link.addEventListener('mouseleave', () => body.classList.remove('hovering'));
+            });
+        }
+    </script>
+
+    <!-- Firebase -->
+    <script type="module">
+        // استيراد المكتبات الضرورية (App, Analytics, Firestore) عبر CDN
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // إعدادات Firebase الخاصة بك (بياناتك الحقيقية)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAGS53SCSQeHejYq7daO0l8eDdKdF4pCVI",
+            authDomain: "fatima-bb381.firebaseapp.com",
+            projectId: "fatima-bb381",
+            storageBucket: "fatima-bb381.firebasestorage.app",
+            messagingSenderId: "25662058006",
+            appId: "1:25662058006:web:19dfe15069173f99f5cf37",
+            measurementId: "G-NT5XB54RX5"
+        };
+
+        // تهيئة Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app); // تفعيل التحليلات
+        const db = getFirestore(app);        // تفعيل قاعدة البيانات
+
+        // دالة جلب وعرض المشاريع
+        async function loadProjects() {
+            const container = document.getElementById('portfolio-container');
+
+            try {
+                // جلب البيانات من مجموعة "projects"
+                const querySnapshot = await getDocs(collection(db, "projects"));
+
+                // تفريغ الحاوية من نص "جاري التحميل"
+                container.innerHTML = '';
+
+                // التحقق مما إذا كانت قاعدة البيانات فارغة
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p class="loading-text">Aucun projet trouvé pour le moment.</p>';
+                    return;
+                }
+
+                // إنشاء بطاقة لكل مشروع
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+
+                    // تحديد الرابط: إذا وجد نستخدمه، وإلا نذهب لقسم الاتصال
+                    const projectLink = data.link ? data.link : "#contact";
+                    const targetAttr = data.link ? 'target="_blank"' : '';
+
+                    const cardHTML = `
+                        <div class="portfolio-card hover-trigger">
+                            <div class="card-img">
+                                <!-- صورة احتياطية في حالة وجود خطأ في الرابط -->
+                                <img src="${data.image}" alt="${data.title}" onerror="this.src='https://placehold.co/600x400?text=Image+Non+Disponible'">
+                            </div>
+                            <div class="card-body">
+                                <h4>${data.title}</h4>
+                                <p>${data.desc}</p>
+                                <a href="${projectLink}" ${targetAttr} class="card-link">
+                                    Voir Détails <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                    container.innerHTML += cardHTML;
+                });
+
+                // إعادة تفعيل تأثير الماوس على العناصر الجديدة
+                // (لأنها أضيفت بعد تحميل الصفحة)
+                if (window.innerWidth > 768) {
+                    document.querySelectorAll('.portfolio-card').forEach(card => {
+                        card.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+                        card.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+                    });
+                }
+
+            } catch (error) {
+                console.error("Error loading projects:", error);
+                container.innerHTML = '<p class="loading-text" style="color:red">Erreur de chargement des projets.</p>';
+            }
+        }
+
+        // تشغيل الدالة
+        loadProjects();
+    </script>
+</body>
+
+</html>
